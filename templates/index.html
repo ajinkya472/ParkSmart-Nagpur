@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ParkSmart Nagpur</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="brand">
+            <span class="logo">P</span>
+            <div>
+                <h2>ParkSmart</h2>
+                <p>NAGPUR</p>
+            </div>
+        </div>
+
+        <span class="live-status">● LIVE DEMO</span>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h1>Find your parking spot.</h1>
+            <p>Smarter parking. Less traffic. Better Nagpur.</p>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Capacity</p>
+                <h2 id="total">30</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Available</p>
+                <h2 class="green" id="available">18</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Occupied</p>
+                <h2 class="red" id="occupied">12</h2>
+            </div>
+
+        </section>
+
+        <section class="map-section">
+
+            <div class="map-heading">
+                <div>
+                    <h2>Parking Locations</h2>
+                    <p>Explore parking zones around Nagpur</p>
+                </div>
+
+                <button id="locationBtn">
+                    Start GPS Tracking
+                </button>
+            </div>
+
+            <div id="map"></div>
+            <div id="gpsStatus" class="gps-status">
+                GPS tracking is currently OFF.
+            </div>
+
+            <div class="legend">
+                <span>🟢 Available</span>
+                <span>🔴 Occupied</span>
+                <span>🔵 Your Location</span>
+            </div>
+
+        </section>
+
+        <section class="parking-section">
+            <h2>Parking Zones</h2>
+            <div id="parkingList"></div>
+        </section>
+
+        <p class="disclaimer">
+            Demo parking locations only. Legal parking authorization
+            must be verified before real-world deployment.
+        </p>
+
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+
+</html>
