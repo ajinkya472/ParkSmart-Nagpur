@@ -579,6 +579,196 @@ loadZones();
 
 setInterval(() => {
     loadZones();
-}, 3000);
-
+}, 3000)
 console.log("ParkSmart live synchronization initialized!");
+// ==================================
+// 15. PARKING SEARCH FOR JUDGES
+// ==================================
+
+const parkingSearch = document.getElementById("parkingSearch");
+const searchParkingBtn = document.getElementById("searchParkingBtn");
+const showAllZonesBtn = document.getElementById("showAllZonesBtn");
+const searchMessage = document.getElementById("searchMessage");
+
+function searchParkingZone() {
+
+
+    const query = parkingSearch.value.trim().toLowerCase();
+
+    if (!query) {
+        searchMessage.textContent = "Please enter Sitabuldi, Dharampeth or Sadar.";
+        return;
+    }
+
+    const selectedZone = parkingZones.find(zone =>
+        zone.name.toLowerCase().includes(query)
+    );
+
+    if (!selectedZone) {
+        searchMessage.textContent =
+            "Region not found. Try Sitabuldi, Dharampeth or Sadar.";
+        return;
+    }
+
+    // Zoom directly to the selected region
+    map.setView(
+        [selectedZone.lat, selectedZone.lng],
+        17,
+        { animate: true }
+    );
+
+    // Find and open its map marker
+    const markerIndex = parkingZones.findIndex(
+        zone => zone.id === selectedZone.id
+    );
+
+    const marker = parkingMarkers[markerIndex];
+    // Display selected parking details
+    const detailsPanel = document.getElementById("selectedParkingDetails");
+
+    const occupied = selectedZone.capacity - selectedZone.available;
+
+    detailsPanel.innerHTML = `
+    <h3>Selected Parking: ${selectedZone.name}</h3>
+
+    <div class="parking-stats">
+        <p>Total Capacity: <strong>${selectedZone.capacity}</strong></p>
+        <p>Available Spaces: <strong>${selectedZone.available}</strong></p>
+        <p>Occupied Spaces: <strong>${occupied}</strong></p>
+    </div>
+
+    <button id="selectParkingBtn" type="button">
+        Select This Parking
+    </button>
+
+    <p id="selectionMessage"></p>
+`;
+
+    document.getElementById("selectParkingBtn").addEventListener("click", () => {
+        document.getElementById("selectionMessage").textContent =
+            `${selectedZone.name} selected as your parking destination.`;
+    });
+
+    if (marker) {
+        marker.openPopup();
+    }
+
+    searchMessage.textContent =
+        `${selectedZone.name}: ${selectedZone.available} spaces available out of ${selectedZone.capacity}.`;
+
+}
+
+searchParkingBtn.addEventListener("click", searchParkingZone);
+
+parkingSearch.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        searchParkingZone();
+    }
+});
+
+// Show all three demonstration regions
+showAllZonesBtn.addEventListener("click", () => {
+
+    if (parkingZones.length === 0) {
+        searchMessage.textContent = "Loading parking regions. Please wait.";
+        return;
+    }
+
+    const bounds = L.latLngBounds(
+        parkingZones.map(zone => [zone.lat, zone.lng])
+    );
+
+    map.fitBounds(bounds, {
+        padding: [50, 50],
+        maxZoom: 13,
+        animate: true
+    });
+
+    parkingSearch.value = "";
+
+    searchMessage.textContent =
+        "Showing all three demonstration parking regions.";
+
+});
+
+// ==================================
+// FIND PARKING NEAR ME
+// ==================================
+
+function calculateParkingDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = value => value * Math.PI / 180;
+
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) ** 2;
+
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+document.getElementById("findNearMeBtn").addEventListener("click", () => {
+
+    if (!navigator.geolocation) {
+        searchMessage.textContent = "Your browser does not support GPS.";
+        return;
+    }
+
+    searchMessage.textContent = "Finding your location...";
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+
+            const userLat = position.coords.latitude;
+            const userLng = position.coords.longitude;
+
+            const availableZones = parkingZones.filter(
+                zone => Number(zone.available) > 0
+            );
+
+            if (availableZones.length === 0) {
+                searchMessage.textContent =
+                    "No parking spaces are currently available.";
+                return;
+            }
+
+            const nearestZone = availableZones
+                .map(zone => ({
+                    ...zone,
+                    distance: calculateParkingDistance(
+                        userLat,
+                        userLng,
+                        Number(zone.lat),
+                        Number(zone.lng)
+                    )
+                }))
+                .sort((a, b) => a.distance - b.distance)[0];
+
+            const distanceText = nearestZone.distance >= 1000
+                ? `${(nearestZone.distance / 1000).toFixed(2)} km`
+                : `${Math.round(nearestZone.distance)} metres`;
+
+            parkingSearch.value = nearestZone.name;
+            searchParkingZone();
+
+            searchMessage.textContent =
+                `Nearest available demo region: ${nearestZone.name}, ` +
+                `${distanceText} away. ` +
+                `${nearestZone.available} spaces available.`;
+
+        },
+        error => {
+            searchMessage.textContent =
+                "Unable to get your location. Please allow GPS permission or use Demo Mode.";
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 10000
+        }
+    );
+});

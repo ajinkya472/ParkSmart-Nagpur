@@ -66,6 +66,37 @@
             </div>
 
             <div id="map"></div>
+            <div class="parking-search">
+                <h3>Find Parking Across Nagpur</h3>
+                <p>Search any of our three demonstration regions.</p>
+
+                <div class="search-controls">
+                    <input type="search" id="parkingSearch" list="parkingSuggestions"
+                        placeholder="Search Sitabuldi, Dharampeth or Sadar...">
+
+                    <datalist id="parkingSuggestions">
+                        <option value="Sitabuldi">
+                        <option value="Dharampeth">
+                        <option value="Sadar">
+                    </datalist>
+
+                    <button id="searchParkingBtn">Search Parking</button>
+
+                    <button id="findNearMeBtn" type="button">
+                        Find Parking Near Me
+                    </button>
+
+                    <button id="showAllZonesBtn" type="button">
+                        Demo Mode: Show All Regions
+                    </button>
+                </div>
+
+                <p id="searchMessage" class="search-message">
+                    Select a region to view its parking availability on the map.
+                </p>
+            </div>
+
+            <div id="map"></div>
             <div id="gpsStatus" class="gps-status">
                 GPS tracking is currently OFF.
             </div>
@@ -81,6 +112,10 @@
         <section class="parking-section">
             <h2>Parking Zones</h2>
             <div id="parkingList"></div>
+            <div id="selectedParkingDetails" class="selected-parking">
+                <h3>Selected Parking</h3>
+                <p>Select a parking region to see its details.</p>
+            </div>
         </section>
 
         <p class="disclaimer">

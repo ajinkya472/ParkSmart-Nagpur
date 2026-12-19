@@ -344,3 +344,97 @@ button:disabled {
         gap: 12px;
     }
 }
+
+/* PARKING SEARCH */
+
+.parking-search {
+    margin-bottom: 20px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.parking-search h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.parking-search p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.search-controls input {
+    flex: 1;
+    min-width: 220px;
+    padding: 13px;
+    border: 1px solid #dce3eb;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.search-message {
+    margin-top: 12px;
+    margin-bottom: 0 !important;
+    line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+    .search-controls {
+        flex-direction: column;
+    }
+
+    .search-controls input,
+    .search-controls button {
+        width: 100%;
+    }
+}
+
+/* SELECTED PARKING DETAILS */
+
+.selected-parking {
+    margin: 20px 0;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dce3eb;
+    border-radius: 12px;
+}
+
+.selected-parking h3 {
+    margin-bottom: 15px;
+    font-size: 17px;
+}
+
+.parking-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.parking-stats p {
+    padding: 12px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+#selectionMessage {
+    margin-top: 12px;
+    color: #16834a;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .parking-stats {
+        grid-template-columns: 1fr;
+    }
+}
